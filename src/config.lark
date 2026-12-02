@@ -1,0 +1,26 @@
+start: declaration*
+declaration: NAME "=" value
+
+?value: NUMBER                  -> number
+      | array
+      | "|" expression "|"
+
+array: "{" [value ("," value)*] "}"
+
+?expression: operand
+           | "+" expression expression        -> add
+           | _LEN function_arg                -> length
+           | _SORT function_arg               -> sort
+
+?function_arg: "(" expression ")" | expression
+
+?operand: value | NAME                          -> reference
+
+_LEN: /len(?![a-z0-9_])/
+_SORT: /sort(?![a-z0-9_])/
+NAME: /[a-z][a-z0-9_]*/
+NUMBER: /-?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?(?![\w.])/
+
+%import common.WS
+%ignore WS
+%ignore /\/\/[^\r\n]*/
